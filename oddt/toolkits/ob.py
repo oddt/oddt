@@ -406,7 +406,7 @@ class Molecule(pybel.Molecule):
             ("hybridization", np.int8),
             ("numhs", np.uint8),
             ("formalcharge", np.int8),
-            ("neighbors_id", np.int16, max_neighbors),
+            ("neighbors_id", np.int32, max_neighbors),
             ("neighbors", np.float32, (max_neighbors, 3)),
             # residue info
             ("resid", np.int16),
@@ -526,7 +526,7 @@ class Molecule(pybel.Molecule):
 
             # get neighbors, but only for those atoms which realy need them
             neighbors = np.zeros(
-                max_neighbors, dtype=[("id", np.int16), ("coords", np.float32, 3), ("atomicnum", np.int8)]
+                max_neighbors, dtype=[("id", np.int32), ("coords", np.float32, 3), ("atomicnum", np.int8)]
             )
             neighbors["coords"].fill(np.nan)
             for n, nbr_atom in enumerate(atom.neighbors):
