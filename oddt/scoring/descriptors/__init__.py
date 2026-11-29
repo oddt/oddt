@@ -184,7 +184,7 @@ class close_contacts_descriptor(object):
             desc = []
             for mol_type, prot_type in pairs:
                 d = distance(prot_dict[prot_type]["coords"], mol_dict[mol_type]["coords"])[..., np.newaxis]
-                if len(self.cutoff) > 1:
+                if self.cutoff.ndim == 2:
                     count = ((d > self.cutoff[..., 0]) & (d <= self.cutoff[..., 1])).sum(axis=(0, 1))
 
                 else:

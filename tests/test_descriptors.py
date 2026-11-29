@@ -54,6 +54,36 @@ def test_close_contacts_descriptor():
         assert contacts.sum() == num_contacts
 
 
+def test_close_contacts_descriptor_single_interval():
+    ligands = list(oddt.toolkit.readfile("sdf", actives_sdf))
+    rec = next(oddt.toolkit.readfile("pdb", receptor_pdb))
+    rec.protein = True
+    rec.addh()
+
+    for cutoff in ([3, 4], [[3, 4]]):
+        desc = descriptors.close_contacts_descriptor(cutoff=cutoff, ligand_types=[6, 7, 8], protein_types=[6, 7, 8])
+        assert len(desc) == 9
+        contacts = desc.build(ligands, protein=rec)
+        assert contacts.shape == (len(ligands), 9)
+        assert contacts.sum() == 6304
+
+    def single_carbon(x):
+        return oddt.toolkit.readstring(
+            "sdf",
+            f"\n     RDKit          3D\n\n  1  0  0  0  0  0  0  0  0  0999 V2000\n"
+            f"{x:10.4f}    0.0000    0.0000 C   0  0  0  0  0  0  0  0  0  0  0  0\nM  END\n",
+        )
+
+    origin = single_carbon(0.0)
+    for cutoff in ([2, 4], [[2, 4]]):
+        desc = descriptors.close_contacts_descriptor(cutoff=cutoff, ligand_types=[6], protein_types=[6])
+        assert desc.build(origin, protein=single_carbon(1.5)).item() == 0
+        assert desc.build(origin, protein=single_carbon(2.0)).item() == 0
+        assert desc.build(origin, protein=single_carbon(3.0)).item() == 1
+        assert desc.build(origin, protein=single_carbon(4.0)).item() == 1
+        assert desc.build(origin, protein=single_carbon(4.1)).item() == 0
+
+
 def test_universal_descriptor_sparse():
     mol = oddt.toolkit.readstring("smi", "CCO")
     descriptor = descriptors.universal_descriptor(partial(ECFP, size=1024), shape=1024, sparse=True)
